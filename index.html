@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Field Intake — BH Companies</title>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --surface2: #222;
+      --border: #2e2e2e;
+      --border2: #3a3a3a;
+      --text: #f0f0f0;
+      --text2: #999;
+      --text3: #666;
+      --accent: #e8a020;
+      --accent-dim: #b07a14;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --radius: 10px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overscroll-behavior: none;
+    }
+
+    /* ── Header ── */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #111;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-logo {
+      width: 32px; height: 32px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px; color: #000;
+    }
+    .header-title { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+    .header-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+    .header-right { display: flex; gap: 8px; }
+
+    .btn-icon {
+      width: 36px; height: 36px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text2);
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-icon:active { background: var(--border2); }
+
+    /* ── Home Screen ── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .home-screen {
+      padding: 24px 16px;
+    }
+
+    .greeting {
+      margin-bottom: 28px;
+    }
+    .greeting h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+    .greeting p { font-size: 14px; color: var(--text2); margin-top: 4px; }
+
+    .type-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .type-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 16px 18px;
+      cursor: pointer;
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      text-align: center;
+    }
+    .type-card:active { transform: scale(0.97); }
+    .type-card.estimate { border-color: var(--accent-dim); }
+    .type-card.estimate:hover, .type-card.estimate:active { background: #1f1800; border-color: var(--accent); }
+    .type-card.jobnotes { border-color: #1e40af; }
+    .type-card.jobnotes:hover, .type-card.jobnotes:active { background: #0f172a; border-color: var(--blue); }
+
+    .card-icon { font-size: 32px; margin-bottom: 10px; }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .card-desc { font-size: 12px; color: var(--text2); line-height: 1.4; }
+
+    .section-label {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.8px;
+      color: var(--text3); text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    /* ── Drafts / History ── */
+    .entry-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .entry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .entry-card:active { background: var(--surface2); }
+
+    .entry-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .entry-type-badge {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+      padding: 3px 8px; border-radius: 20px; text-transform: uppercase;
+    }
+    .badge-estimate { background: #2a1f00; color: var(--accent); }
+    .badge-jobnotes { background: #0f1e40; color: #60a5fa; }
+    .badge-submitted { background: #052e16; color: var(--green); }
+
+    .entry-date { font-size: 11px; color: var(--text3); }
+    .entry-address { font-size: 14px; font-weight: 600; line-height: 1.3; }
+    .entry-detail { font-size: 12px; color: var(--text2); margin-top: 3px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text3);
+    }
+    .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; }
+
+    /* ── Form Screen ── */
+    .form-header {
+      background: #111;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .form-header-back {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      color: var(--text2);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .form-header-info h3 { font-size: 16px; font-weight: 700; }
+    .form-header-info p { font-size: 12px; color: var(--text2); margin-top: 1px; }
+
+    .form-type-badge {
+      margin-left: auto;
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+    }
+
+    .form-body {
+      padding: 16px;
+      padding-bottom: 100px;
+    }
+
+    /* ── Progress Bar ── */
+    .progress-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    /* ── Section Headers ── */
+    .form-section {
+      margin-bottom: 24px;
+    }
+    .form-section-title {
+      font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
+      color: var(--text2); text-transform: uppercase;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* ── Form Fields ── */
+    .field {
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 13px; font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .field label .req { color: var(--accent); margin-left: 2px; }
+    .field label .opt { color: var(--text3); font-weight: 400; font-size: 12px; margin-left: 4px; }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 15px;
+      font-family: var(--font);
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.15s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .field select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23666' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+    .field textarea {
+      resize: vertical;
+      min-height: 90px;
+      line-height: 1.5;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+    }
+    .field input.error,
+    .field select.error,
+    .field textarea.error {
+      border-color: var(--red);
+    }
+    .field .field-hint {
+      font-size: 11px; color: var(--text3);
+      margin-top: 5px;
+    }
+    .field .field-error {
+      font-size: 11px; color: var(--red);
+      margin-top: 5px; display: none;
+    }
+    .field.has-error .field-error { display: block; }
+    .field.has-error input,
+    .field.has-error select,
+    .field.has-error textarea { border-color: var(--red); }
+
+    /* ── Inline row ── */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .field-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* ── Toggle / Radio Pills ── */
+    .toggle-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .toggle-option {
+      flex: 1; min-width: 60px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 14px; font-weight: 500;
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .toggle-option.selected {
+      background: #1f1800;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .toggle-option.selected-blue {
+      background: #0f172a;
+      border-color: var(--blue);
+      color: #60a5fa;
+    }
+
+    /* ── Yes/No Toggle ── */
+    .yesno-group { display: flex; gap: 8px; }
+    .yesno-btn {
+      flex: 1;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 11px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 14px; font-weight: 600;
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .yesno-btn.yes.selected { background: #052e16; border-color: var(--green); color: var(--green); }
+    .yesno-btn.no.selected { background: #1c0404; border-color: var(--red); color: var(--red); }
+
+    /* ── Equipment fields (conditional) ── */
+    .conditional-block {
+      margin-top: 12px;
+      padding: 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      display: none;
+    }
+    .conditional-block.visible { display: block; }
+
+    /* ── Photo Upload ── */
+    .photo-area {
+      border: 2px dashed var(--border2);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .photo-area:active { border-color: var(--accent); }
+    .photo-area input[type=file] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer;
+      width: 100%; height: 100%;
+    }
+    .photo-area .upload-icon { font-size: 28px; margin-bottom: 8px; }
+    .photo-area .upload-text { font-size: 13px; color: var(--text2); }
+    .photo-area .upload-hint { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .photo-thumb {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      background: var(--surface2);
+    }
+    .photo-thumb img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .photo-thumb .photo-remove {
+      position: absolute; top: 4px; right: 4px;
+      width: 22px; height: 22px;
+      background: rgba(0,0,0,0.7);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 12px; color: #fff;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .photo-label-input {
+      margin-top: 4px;
+    }
+    .photo-label-input input {
+      font-size: 11px;
+      padding: 5px 8px;
+      border-radius: 6px;
+    }
+    .photo-required-note {
+      font-size: 12px; color: var(--red);
+      margin-top: 6px; display: none;
+    }
+
+    /* ── Checklist ── */
+    .checklist { display: flex; flex-direction: column; gap: 8px; }
+    .check-item {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: all 0.15s;
+    }
+    .check-item.checked {
+      background: #052e16;
+      border-color: var(--green);
+    }
+    .check-box {
+      width: 22px; height: 22px; flex-shrink: 0;
+      border: 2px solid var(--border2);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+    .check-item.checked .check-box {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .check-label { font-size: 14px; }
+
+    /* ── Submit bar ── */
+    .submit-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #111;
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+      display: flex; gap: 10px;
+      z-index: 50;
+    }
+
+    .btn {
+      padding: 14px 20px;
+      border-radius: var(--radius);
+      font-size: 15px; font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      font-family: var(--font);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-draft {
+      flex: 0 0 auto;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      color: var(--text2);
+    }
+    .btn-submit {
+      flex: 1;
+      background: var(--accent);
+      color: #000;
+    }
+    .btn-submit:disabled {
+      opacity: 0.4; cursor: not-allowed;
+    }
+    .btn-delete {
+      background: #1c0404;
+      border: 1.5px solid var(--red);
+      color: var(--red);
+    }
+
+    /* ── History screen ── */
+    .history-screen {
+      padding: 16px;
+      padding-bottom: 80px;
+    }
+
+    /* ── Success screen ── */
+    .success-screen {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 80vh;
+      padding: 32px 24px;
+      text-align: center;
+    }
+    .success-icon { font-size: 64px; margin-bottom: 20px; }
+    .success-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+    .success-sub { font-size: 15px; color: var(--text2); margin-bottom: 32px; line-height: 1.5; }
+    .btn-new { background: var(--accent); color: #000; padding: 16px 32px; border-radius: 12px; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      top: 70px; left: 50%; transform: translateX(-50%);
+      background: #222;
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 13px;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; }
+
+    /* ── Animations ── */
+    @keyframes slideUp {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .screen.active { animation: slideUp 0.2s ease; }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════ HOME SCREEN ═══ -->
+<div id="screen-home" class="screen active">
+  <div class="header">
+    <div class="header-brand">
+      <div class="header-logo">BH</div>
+      <div>
+        <div class="header-title">Field Intake</div>
+        <div class="header-sub">BH Companies</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="btn-icon" onclick="showHistory()">📋</div>
+    </div>
+  </div>
+
+  <div class="home-screen">
+    <div class="greeting">
+      <h2>New Intake</h2>
+      <p>Select form type to begin</p>
+    </div>
+
+    <div class="type-cards">
+      <div class="type-card estimate" onclick="startForm('estimate')">
+        <div class="card-icon">📐</div>
+        <div class="card-title">Estimate</div>
+        <div class="card-desc">Site visit, scope, quote</div>
+      </div>
+      <div class="type-card jobnotes" onclick="startForm('jobnotes')">
+        <div class="card-icon">🔧</div>
+        <div class="card-title">Job Notes</div>
+        <div class="card-desc">Active work, findings</div>
+      </div>
+    </div>
+
+    <div class="section-label">Drafts &amp; Recent</div>
+    <div id="home-entries" class="entry-list"></div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════ FORM SCREEN ═══ -->
+<div id="screen-form" class="screen">
+  <div class="form-header">
+    <div class="form-header-back" onclick="goHome()">←</div>
+    <div class="form-header-info">
+      <h3 id="form-title">New Estimate</h3>
+      <p id="form-subtitle">Fill all required fields</p>
+    </div>
+    <span class="form-type-badge badge-estimate" id="form-type-badge">ESTIMATE</span>
+  </div>
+
+  <div class="form-body">
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <!-- SECTION 1: Location -->
+    <div class="form-section">
+      <div class="form-section-title">📍 Location</div>
+
+      <div class="field" id="f-address">
+        <label>Street Address <span class="req">*</span></label>
+        <input type="text" id="address" placeholder="123 Main St" autocomplete="street-address" />
+        <div class="field-error">Address is required</div>
+      </div>
+
+      <div class="field-row">
+        <div class="field" id="f-city">
+          <label>City <span class="req">*</span></label>
+          <input type="text" id="city" placeholder="Brooklyn" />
+          <div class="field-error">Required</div>
+        </div>
+        <div class="field" id="f-state">
+          <label>State <span class="req">*</span></label>
+          <select id="state">
+            <option value="">—</option>
+            <option value="NY" selected>NY</option>
+            <option value="NJ">NJ</option>
+            <option value="CT">CT</option>
+            <option value="PA">PA</option>
+            <option value="FL">FL</option>
+            <option value="Other">Other</option>
+          </select>
+          <div class="field-error">Required</div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Unit / Apt <span class="opt">(opt)</span></label>
+          <input type="text" id="unit" placeholder="Apt 4B" />
+        </div>
+        <div class="field">
+          <label>Floor <span class="opt">(opt)</span></label>
+          <input type="text" id="floor" placeholder="3rd" />
+        </div>
+      </div>
+
+      <div class="field" id="f-specific-location">
+        <label>Specific Location <span class="req">*</span></label>
+        <div class="toggle-group" id="specific-location-group">
+          <div class="toggle-option" onclick="selectToggle('specific-location', 'Bedroom', this)">Bedroom</div>
+          <div class="toggle-option" onclick="selectToggle('specific-location', 'Kitchen', this)">Kitchen</div>
+          <div class="toggle-option" onclick="selectToggle('specific-location', 'Bathroom', this)">Bathroom</div>
+          <div class="toggle-option" onclick="selectToggle('specific-location', 'Basement', this)">Basement</div>
+          <div class="toggle-option" onclick="selectToggle('specific-location', 'Utility Room', this)">Utility Rm</div>
+          <div class="toggle-option" onclick="selectToggle('specific-location', 'Roof', this)">Roof</div>
+          <div class="toggle-option" onclick="selectToggle('specific-location', 'Hallway', this)">Hallway</div>
+          <div class="toggle-option" onclick="selectToggle('specific-location', 'Other', this)">Other</div>
+        </div>
+        <input type="text" id="specific-location-other" placeholder="Describe location..." style="margin-top:10px; display:none;" />
+        <div class="field-error">Select a location</div>
+      </div>
+
+      <div class="field">
+        <label>Additional Location Detail <span class="opt">(opt)</span></label>
+        <input type="text" id="location-detail" placeholder="e.g. Back bedroom, near window" />
+      </div>
+    </div>
+
+    <!-- SECTION 2: Contact -->
+    <div class="form-section">
+      <div class="form-section-title">👤 Contact</div>
+
+      <div class="field" id="f-contact-name">
+        <label>Contact Name <span class="req">*</span></label>
+        <input type="text" id="contact-name" placeholder="John Smith" autocomplete="name" />
+        <div class="field-error">Required</div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Phone <span class="opt">(opt)</span></label>
+          <input type="tel" id="contact-phone" placeholder="(917) 555-0100" autocomplete="tel" />
+        </div>
+        <div class="field" id="f-contact-type">
+          <label>They Are <span class="req">*</span></label>
+          <select id="contact-type">
+            <option value="">—</option>
+            <option value="Tenant">Tenant</option>
+            <option value="Owner">Owner</option>
+            <option value="Super">Super</option>
+            <option value="Property Manager">Prop. Mgr</option>
+            <option value="GC">GC</option>
+          </select>
+          <div class="field-error">Required</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: Job Type -->
+    <div class="form-section">
+      <div class="form-section-title" id="jobtype-section-title">📋 Job Type</div>
+
+      <div class="field" id="f-trade">
+        <label>Trade <span class="req">*</span></label>
+        <div class="toggle-group" id="trade-group">
+          <div class="toggle-option" onclick="selectToggle('trade', 'Plumbing', this)">Plumbing</div>
+          <div class="toggle-option" onclick="selectToggle('trade', 'HVAC', this)">HVAC</div>
+          <div class="toggle-option" onclick="selectToggle('trade', 'Mechanical', this)">Mechanical</div>
+          <div class="toggle-option" onclick="selectToggle('trade', 'Electrical', this)">Electrical</div>
+          <div class="toggle-option" onclick="selectToggle('trade', 'General', this)">General</div>
+          <div class="toggle-option" onclick="selectToggle('trade', 'Multi-Trade', this)">Multi</div>
+        </div>
+        <div class="field-error">Select a trade</div>
+      </div>
+
+      <div class="field" id="f-work-type">
+        <label>Work Type <span class="req">*</span></label>
+        <div class="toggle-group" id="work-type-group">
+          <div class="toggle-option" onclick="selectToggle('work-type', 'Repair', this)">Repair</div>
+          <div class="toggle-option" onclick="selectToggle('work-type', 'Install', this)">Install</div>
+          <div class="toggle-option" onclick="selectToggle('work-type', 'Replace', this)">Replace</div>
+          <div class="toggle-option" onclick="selectToggle('work-type', 'Inspect', this)">Inspect</div>
+          <div class="toggle-option" onclick="selectToggle('work-type', 'Maintenance', this)">Maintenance</div>
+          <div class="toggle-option" onclick="selectToggle('work-type', 'Emergency', this)">Emergency</div>
+        </div>
+        <div class="field-error">Select work type</div>
+      </div>
+
+      <div class="field" id="f-scope">
+        <label>Scope / Problem Description <span class="req">*</span></label>
+        <textarea id="scope" placeholder="Describe what needs to be done, what the issue is, or what was observed..."></textarea>
+        <div class="field-error">Description required</div>
+      </div>
+
+      <!-- Job Notes only -->
+      <div id="job-status-block" style="display:none;">
+        <div class="field">
+          <label>Job Status <span class="req">*</span></label>
+          <div class="toggle-group" id="job-status-group">
+            <div class="toggle-option" onclick="selectToggle('job-status', 'In Progress', this)">In Progress</div>
+            <div class="toggle-option" onclick="selectToggle('job-status', 'Complete', this)">Complete</div>
+            <div class="toggle-option" onclick="selectToggle('job-status', 'On Hold', this)">On Hold</div>
+            <div class="toggle-option" onclick="selectToggle('job-status', 'Needs Parts', this)">Needs Parts</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Work Performed <span class="opt">(opt)</span></label>
+          <textarea id="work-performed" placeholder="What was done today..."></textarea>
+        </div>
+        <div class="field">
+          <label>Next Steps <span class="opt">(opt)</span></label>
+          <textarea id="next-steps" placeholder="Return visit, parts to order, etc..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: Logistics -->
+    <div class="form-section">
+      <div class="form-section-title">🚪 Logistics</div>
+
+      <div class="field">
+        <label>Access Instructions <span class="opt">(opt)</span></label>
+        <input type="text" id="access-instructions" placeholder="Key with super, doorman, keypad code..." />
+      </div>
+
+      <div class="field">
+        <label>Parking / Loading</label>
+        <div class="toggle-group" id="parking-group">
+          <div class="toggle-option" onclick="selectToggle('parking', 'Street OK', this)">Street OK</div>
+          <div class="toggle-option" onclick="selectToggle('parking', 'Loading Dock', this)">Loading Dock</div>
+          <div class="toggle-option" onclick="selectToggle('parking', 'No Parking', this)">No Parking</div>
+          <div class="toggle-option" onclick="selectToggle('parking', 'Garage', this)">Garage</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Elevator Available?</label>
+        <div class="yesno-group">
+          <div class="yesno-btn yes" onclick="selectYesNo('elevator', true, this)">Yes</div>
+          <div class="yesno-btn no" onclick="selectYesNo('elevator', false, this)">No</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Restricted Access? <span class="opt">(e.g. occupied unit, noise rules)</span></label>
+        <div class="yesno-group">
+          <div class="yesno-btn yes" onclick="selectYesNo('restricted', true, this)">Yes</div>
+          <div class="yesno-btn no" onclick="selectYesNo('restricted', false, this)">No</div>
+        </div>
+        <div class="conditional-block" id="restricted-detail-block">
+          <div class="field">
+            <label>Restriction Details</label>
+            <textarea id="restricted-detail" placeholder="Explain access restrictions, noise hours, tenant sensitivities..." style="min-height:70px;"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Logistic Notes <span class="opt">(opt)</span></label>
+        <input type="text" id="logistics-notes" placeholder="Tight hallway, 5th floor walkup, fragile floors..." />
+      </div>
+    </div>
+
+    <!-- SECTION 5: Equipment -->
+    <div class="form-section">
+      <div class="form-section-title">⚙️ Existing Equipment</div>
+
+      <div class="field">
+        <label>Equipment on Site?</label>
+        <div class="yesno-group">
+          <div class="yesno-btn yes" onclick="selectYesNo('equipment', true, this)">Yes</div>
+          <div class="yesno-btn no" onclick="selectYesNo('equipment', false, this)">No</div>
+        </div>
+      </div>
+
+      <div class="conditional-block" id="equipment-block">
+        <div class="field">
+          <label>Equipment Type <span class="opt">(opt)</span></label>
+          <input type="text" id="equip-type" placeholder="Boiler, AC unit, water heater, pump..." />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Brand / Make</label>
+            <input type="text" id="equip-brand" placeholder="Carrier, Weil-McLain..." />
+          </div>
+          <div class="field">
+            <label>Model #</label>
+            <input type="text" id="equip-model" placeholder="Model number" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Serial Number</label>
+          <input type="text" id="equip-serial" placeholder="Serial #" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Install Year <span class="opt">(est)</span></label>
+            <input type="text" id="equip-year" placeholder="2008" />
+          </div>
+          <div class="field">
+            <label>Condition</label>
+            <select id="equip-condition">
+              <option value="">—</option>
+              <option value="Good">Good</option>
+              <option value="Fair">Fair</option>
+              <option value="Poor">Poor</option>
+              <option value="Failed">Failed</option>
+              <option value="Unknown">Unknown</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Equipment Notes <span class="opt">(opt)</span></label>
+          <textarea id="equip-notes" placeholder="Any issues, error codes, visible damage..." style="min-height:70px;"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6: Materials (Estimate only) -->
+    <div class="form-section" id="materials-section" style="display:none;">
+      <div class="form-section-title">🔩 Materials Needed</div>
+      <div class="field">
+        <label>Materials / Parts <span class="opt">(opt)</span></label>
+        <textarea id="materials" placeholder="List materials, parts, or supplies needed..."></textarea>
+      </div>
+      <div class="field">
+        <label>Lead Time Concern?</label>
+        <div class="yesno-group">
+          <div class="yesno-btn yes" onclick="selectYesNo('lead-time', true, this)">Yes</div>
+          <div class="yesno-btn no" onclick="selectYesNo('lead-time', false, this)">No</div>
+        </div>
+        <div class="conditional-block" id="lead-time-block">
+          <div class="field">
+            <label>Lead Time Note</label>
+            <input type="text" id="lead-time-note" placeholder="Specialty part, long lead item..." />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 7: Checklist -->
+    <div class="form-section" id="checklist-section">
+      <div class="form-section-title" id="checklist-title">✅ Site Conditions</div>
+      <div id="checklist-items" class="checklist"></div>
+    </div>
+
+    <!-- SECTION 8: Photos -->
+    <div class="form-section">
+      <div class="form-section-title">📸 Photos <span style="color:var(--red);font-size:12px;font-weight:500;margin-left:6px;">Min. 1 required</span></div>
+
+      <div class="photo-area" onclick="document.getElementById('photo-input').click()">
+        <input type="file" id="photo-input" accept="image/*" multiple capture="environment" onchange="handlePhotoUpload(event)" />
+        <div class="upload-icon">📷</div>
+        <div class="upload-text">Tap to add photos</div>
+        <div class="upload-hint">Camera or photo library • Multiple allowed</div>
+      </div>
+
+      <p class="photo-required-note" id="photo-required-note">⚠️ At least one photo is required</p>
+      <div class="photo-grid" id="photo-grid"></div>
+    </div>
+
+    <!-- SECTION 9: Notes -->
+    <div class="form-section">
+      <div class="form-section-title">📝 Additional Notes</div>
+      <div class="field">
+        <label>Notes <span class="opt">(opt)</span></label>
+        <textarea id="additional-notes" placeholder="Anything else relevant — tenant behavior, unusual conditions, follow-up items..."></textarea>
+      </div>
+      <div class="field">
+        <label>Field Tech Name <span class="opt">(opt)</span></label>
+        <input type="text" id="tech-name" placeholder="Your name" autocomplete="name" />
+      </div>
+    </div>
+
+  </div><!-- /form-body -->
+
+  <div class="submit-bar">
+    <div class="btn btn-draft" onclick="saveDraft()">Save Draft</div>
+    <button class="btn btn-submit" onclick="submitForm()">Submit ✓</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════ HISTORY SCREEN ═══ -->
+<div id="screen-history" class="screen">
+  <div class="form-header">
+    <div class="form-header-back" onclick="goHome()">←</div>
+    <div class="form-header-info">
+      <h3>Submissions</h3>
+      <p>Drafts and submitted forms</p>
+    </div>
+  </div>
+
+  <div class="history-screen">
+    <div id="history-entries"></div>
+  </div>
+
+  <div class="submit-bar">
+    <button class="btn btn-submit" style="width:100%;" onclick="exportAll()">Export All (JSON)</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════ SUCCESS SCREEN ═══ -->
+<div id="screen-success" class="screen">
+  <div class="header">
+    <div class="header-brand">
+      <div class="header-logo">BH</div>
+      <div>
+        <div class="header-title">Field Intake</div>
+        <div class="header-sub">BH Companies</div>
+      </div>
+    </div>
+  </div>
+  <div class="success-screen">
+    <div class="success-icon">✅</div>
+    <div class="success-title">Submitted!</div>
+    <div class="success-sub" id="success-sub">Estimate saved successfully.<br/>Tap below to start a new intake.</div>
+    <div class="btn btn-new" onclick="goHome()">New Intake</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════ TOAST ═══ -->
+<div id="toast"></div>
+
+
+<script>
+// ─────────────────────────────── STATE ───────────────────────────────
+let currentFormType = 'estimate';
+let currentEntryId = null;
+let formPhotos = []; // [{dataUrl, label}]
+
+const FORM_SELECTIONS = {
+  'specific-location': null,
+  'trade': null,
+  'work-type': null,
+  'job-status': null,
+  'parking': null,
+};
+const YESNO_SELECTIONS = {
+  'elevator': null,
+  'restricted': null,
+  'equipment': null,
+  'lead-time': null,
+};
+
+// ─────────────────────────────── NAVIGATION ───────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  showScreen('home');
+  renderHomeEntries();
+}
+
+function showHistory() {
+  renderHistoryEntries();
+  showScreen('history');
+}
+
+// ─────────────────────────────── START FORM ───────────────────────────────
+function startForm(type, entryId = null) {
+  currentFormType = type;
+  currentEntryId = entryId;
+
+  if (!entryId) {
+    resetForm();
+    currentEntryId = 'draft_' + Date.now();
+  } else {
+    loadFormFromEntry(entryId);
+  }
+
+  // Configure form for type
+  const isEstimate = type === 'estimate';
+  document.getElementById('form-title').textContent = isEstimate ? 'New Estimate' : 'Job Notes';
+  document.getElementById('form-subtitle').textContent = isEstimate ? 'Site visit / quote' : 'Active job documentation';
+
+  const badge = document.getElementById('form-type-badge');
+  badge.textContent = isEstimate ? 'ESTIMATE' : 'JOB NOTES';
+  badge.className = 'form-type-badge ' + (isEstimate ? 'badge-estimate' : 'badge-jobnotes');
+
+  document.getElementById('job-status-block').style.display = isEstimate ? 'none' : 'block';
+  document.getElementById('materials-section').style.display = isEstimate ? 'block' : 'none';
+
+  // Checklist
+  const checklistItems = isEstimate ? [
+    'Shut-off valve accessible',
+    'Adequate drainage available',
+    'Asbestos / hazmat concern',
+    'Permit required',
+    'Existing damage noted',
+    'Photos taken of before-state',
+  ] : [
+    'Area protected / drop cloths laid',
+    'Shut-off valve used',
+    'Permit on site',
+    'All debris removed',
+    'Work area cleaned',
+    'Client walkthrough done',
+  ];
+
+  document.getElementById('checklist-title').textContent = isEstimate ? '✅ Site Conditions' : '✅ Job Completion Checklist';
+  const cl = document.getElementById('checklist-items');
+  cl.innerHTML = '';
+  checklistItems.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'check-item';
+    div.dataset.value = item;
+    div.innerHTML = `<div class="check-box"></div><div class="check-label">${item}</div>`;
+    div.onclick = () => div.classList.toggle('checked');
+    cl.appendChild(div);
+  });
+
+  updateProgress();
+  showScreen('form');
+}
+
+function resetForm() {
+  // Clear all inputs
+  ['address','city','unit','floor','contact-name','contact-phone',
+   'scope','work-performed','next-steps','access-instructions',
+   'logistics-notes','restricted-detail','equip-type','equip-brand',
+   'equip-model','equip-serial','equip-year','equip-notes',
+   'materials','lead-time-note','additional-notes','tech-name',
+   'location-detail', 'specific-location-other'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  ['state','contact-type','equip-condition'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+
+  // Reset toggles
+  Object.keys(FORM_SELECTIONS).forEach(k => FORM_SELECTIONS[k] = null);
+  document.querySelectorAll('.toggle-option').forEach(el => {
+    el.classList.remove('selected', 'selected-blue');
+  });
+
+  // Reset yesnos
+  Object.keys(YESNO_SELECTIONS).forEach(k => YESNO_SELECTIONS[k] = null);
+  document.querySelectorAll('.yesno-btn').forEach(el => {
+    el.classList.remove('selected');
+  });
+  document.querySelectorAll('.conditional-block').forEach(el => el.classList.remove('visible'));
+
+  // Reset photos
+  formPhotos = [];
+  document.getElementById('photo-grid').innerHTML = '';
+  document.getElementById('photo-input').value = '';
+
+  // Clear errors
+  document.querySelectorAll('.field').forEach(f => f.classList.remove('has-error'));
+  document.getElementById('photo-required-note').style.display = 'none';
+  document.getElementById('specific-location-other').style.display = 'none';
+}
+
+// ─────────────────────────────── TOGGLE SELECTORS ───────────────────────────────
+function selectToggle(key, value, el) {
+  FORM_SELECTIONS[key] = value;
+  const group = document.getElementById(key + '-group');
+  if (group) {
+    group.querySelectorAll('.toggle-option').forEach(o => o.classList.remove('selected', 'selected-blue'));
+  }
+  el.classList.add('selected');
+
+  if (key === 'specific-location') {
+    const other = document.getElementById('specific-location-other');
+    other.style.display = value === 'Other' ? 'block' : 'none';
+  }
+
+  clearFieldError('f-' + key);
+  updateProgress();
+}
+
+function selectYesNo(key, value, el) {
+  YESNO_SELECTIONS[key] = value;
+  const group = el.closest('.yesno-group');
+  group.querySelectorAll('.yesno-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+
+  // Show/hide conditional blocks
+  const block = document.getElementById(key + '-detail-block') ||
+                document.getElementById(key + '-block') ||
+                document.getElementById(key.replace('-','') + '-block');
+
+  // Check specific patterns
+  if (key === 'restricted') {
+    const b = document.getElementById('restricted-detail-block');
+    if (b) b.classList.toggle('visible', value);
+  }
+  if (key === 'equipment') {
+    const b = document.getElementById('equipment-block');
+    if (b) b.classList.toggle('visible', value);
+  }
+  if (key === 'lead-time') {
+    const b = document.getElementById('lead-time-block');
+    if (b) b.classList.toggle('visible', value);
+  }
+
+  updateProgress();
+}
+
+// ─────────────────────────────── PHOTOS ───────────────────────────────
+function handlePhotoUpload(event) {
+  const files = Array.from(event.target.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      formPhotos.push({ dataUrl: e.target.result, label: '' });
+      renderPhotos();
+    };
+    reader.readAsDataURL(file);
+  });
+  event.target.value = '';
+  document.getElementById('photo-required-note').style.display = 'none';
+  updateProgress();
+}
+
+function renderPhotos() {
+  const grid = document.getElementById('photo-grid');
+  grid.innerHTML = '';
+  formPhotos.forEach((photo, i) => {
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <div class="photo-thumb">
+        <img src="${photo.dataUrl}" alt="Photo ${i+1}" />
+        <div class="photo-remove" onclick="removePhoto(${i})">✕</div>
+      </div>
+      <div class="photo-label-input">
+        <input type="text" placeholder="Label (opt)" value="${photo.label}"
+          oninput="formPhotos[${i}].label = this.value"
+          style="width:100%;padding:5px 8px;font-size:11px;border-radius:6px;" />
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function removePhoto(i) {
+  formPhotos.splice(i, 1);
+  renderPhotos();
+  updateProgress();
+}
+
+// ─────────────────────────────── PROGRESS ───────────────────────────────
+function updateProgress() {
+  const required = [
+    document.getElementById('address')?.value,
+    document.getElementById('city')?.value,
+    document.getElementById('state')?.value,
+    document.getElementById('contact-name')?.value,
+    document.getElementById('contact-type')?.value,
+    FORM_SELECTIONS['specific-location'],
+    FORM_SELECTIONS['trade'],
+    FORM_SELECTIONS['work-type'],
+    document.getElementById('scope')?.value,
+    formPhotos.length > 0 ? 'ok' : null,
+  ].filter(Boolean).length;
+
+  const pct = Math.round((required / 10) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ─────────────────────────────── VALIDATION ───────────────────────────────
+function clearFieldError(fieldId) {
+  const f = document.getElementById(fieldId);
+  if (f) f.classList.remove('has-error');
+}
+
+function validateForm() {
+  let valid = true;
+
+  const required = [
+    { fieldId: 'f-address', inputId: 'address', msg: 'Address required' },
+    { fieldId: 'f-city', inputId: 'city', msg: 'City required' },
+    { fieldId: 'f-state', inputId: 'state', msg: 'State required' },
+    { fieldId: 'f-contact-name', inputId: 'contact-name', msg: 'Contact name required' },
+    { fieldId: 'f-contact-type', inputId: 'contact-type', msg: 'Contact type required' },
+    { fieldId: 'f-scope', inputId: 'scope', msg: 'Scope required' },
+  ];
+
+  required.forEach(({ fieldId, inputId }) => {
+    const el = document.getElementById(inputId);
+    const field = document.getElementById(fieldId);
+    if (!el.value.trim()) {
+      if (field) field.classList.add('has-error');
+      valid = false;
+    } else {
+      if (field) field.classList.remove('has-error');
+    }
+  });
+
+  if (!FORM_SELECTIONS['specific-location']) {
+    document.getElementById('f-specific-location').classList.add('has-error');
+    valid = false;
+  } else {
+    document.getElementById('f-specific-location').classList.remove('has-error');
+  }
+
+  if (!FORM_SELECTIONS['trade']) {
+    document.getElementById('f-trade').classList.add('has-error');
+    valid = false;
+  }
+  if (!FORM_SELECTIONS['work-type']) {
+    document.getElementById('f-work-type').classList.add('has-error');
+    valid = false;
+  }
+
+  if (formPhotos.length === 0) {
+    document.getElementById('photo-required-note').style.display = 'block';
+    valid = false;
+  }
+
+  if (!valid) {
+    showToast('⚠️ Fill all required fields');
+    // scroll to first error
+    const firstError = document.querySelector('.field.has-error, .photo-required-note[style*="block"]');
+    if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  return valid;
+}
+
+// ─────────────────────────────── COLLECT ───────────────────────────────
+function collectFormData(status = 'submitted') {
+  const checkedItems = Array.from(document.querySelectorAll('#checklist-items .check-item.checked'))
+    .map(el => el.dataset.value);
+
+  const locationVal = FORM_SELECTIONS['specific-location'] === 'Other'
+    ? (document.getElementById('specific-location-other')?.value || 'Other')
+    : FORM_SELECTIONS['specific-location'];
+
+  return {
+    id: currentEntryId,
+    type: currentFormType,
+    status,
+    createdAt: new Date().toISOString(),
+    location: {
+      address: document.getElementById('address').value,
+      city: document.getElementById('city').value,
+      state: document.getElementById('state').value,
+      unit: document.getElementById('unit').value,
+      floor: document.getElementById('floor').value,
+      specificLocation: locationVal,
+      locationDetail: document.getElementById('location-detail').value,
+    },
+    contact: {
+      name: document.getElementById('contact-name').value,
+      phone: document.getElementById('contact-phone').value,
+      type: document.getElementById('contact-type').value,
+    },
+    job: {
+      trade: FORM_SELECTIONS['trade'],
+      workType: FORM_SELECTIONS['work-type'],
+      scope: document.getElementById('scope').value,
+      status: FORM_SELECTIONS['job-status'],
+      workPerformed: document.getElementById('work-performed')?.value || '',
+      nextSteps: document.getElementById('next-steps')?.value || '',
+    },
+    logistics: {
+      accessInstructions: document.getElementById('access-instructions').value,
+      parking: FORM_SELECTIONS['parking'],
+      elevator: YESNO_SELECTIONS['elevator'],
+      restricted: YESNO_SELECTIONS['restricted'],
+      restrictedDetail: document.getElementById('restricted-detail')?.value || '',
+      notes: document.getElementById('logistics-notes').value,
+    },
+    equipment: {
+      present: YESNO_SELECTIONS['equipment'],
+      type: document.getElementById('equip-type')?.value || '',
+      brand: document.getElementById('equip-brand')?.value || '',
+      model: document.getElementById('equip-model')?.value || '',
+      serial: document.getElementById('equip-serial')?.value || '',
+      year: document.getElementById('equip-year')?.value || '',
+      condition: document.getElementById('equip-condition')?.value || '',
+      notes: document.getElementById('equip-notes')?.value || '',
+    },
+    materials: {
+      list: document.getElementById('materials')?.value || '',
+      leadTimeConcern: YESNO_SELECTIONS['lead-time'],
+      leadTimeNote: document.getElementById('lead-time-note')?.value || '',
+    },
+    checklist: checkedItems,
+    photos: formPhotos,
+    notes: document.getElementById('additional-notes').value,
+    techName: document.getElementById('tech-name').value,
+  };
+}
+
+// ─────────────────────────────── SAVE / SUBMIT ───────────────────────────────
+function saveDraft() {
+  const data = collectFormData('draft');
+  saveEntry(data);
+  showToast('✅ Draft saved');
+}
+
+function submitForm() {
+  if (!validateForm()) return;
+  const data = collectFormData('submitted');
+  saveEntry(data);
+
+  const sub = document.getElementById('success-sub');
+  sub.innerHTML = `${data.type === 'estimate' ? 'Estimate' : 'Job notes'} saved for<br/><strong>${data.location.address}${data.location.unit ? ', ' + data.location.unit : ''}</strong>`;
+  showScreen('success');
+}
+
+// ─────────────────────────────── STORAGE ───────────────────────────────
+function saveEntry(data) {
+  const entries = loadEntries();
+  const idx = entries.findIndex(e => e.id === data.id);
+  if (idx >= 0) {
+    entries[idx] = data;
+  } else {
+    entries.unshift(data);
+  }
+  localStorage.setItem('bhIntakeEntries', JSON.stringify(entries));
+}
+
+function loadEntries() {
+  try {
+    return JSON.parse(localStorage.getItem('bhIntakeEntries') || '[]');
+  } catch { return []; }
+}
+
+function deleteEntry(id, e) {
+  e.stopPropagation();
+  if (!confirm('Delete this entry?')) return;
+  const entries = loadEntries().filter(e => e.id !== id);
+  localStorage.setItem('bhIntakeEntries', JSON.stringify(entries));
+  renderHistoryEntries();
+  renderHomeEntries();
+  showToast('Deleted');
+}
+
+// ─────────────────────────────── LOAD FORM ───────────────────────────────
+function loadFormFromEntry(entryId) {
+  const entries = loadEntries();
+  const entry = entries.find(e => e.id === entryId);
+  if (!entry) return;
+
+  currentFormType = entry.type;
+
+  setTimeout(() => {
+    const setVal = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && val !== undefined) el.value = val;
+    };
+
+    setVal('address', entry.location?.address);
+    setVal('city', entry.location?.city);
+    setVal('state', entry.location?.state);
+    setVal('unit', entry.location?.unit);
+    setVal('floor', entry.location?.floor);
+    setVal('location-detail', entry.location?.locationDetail);
+    setVal('contact-name', entry.contact?.name);
+    setVal('contact-phone', entry.contact?.phone);
+    setVal('contact-type', entry.contact?.type);
+    setVal('scope', entry.job?.scope);
+    setVal('work-performed', entry.job?.workPerformed);
+    setVal('next-steps', entry.job?.nextSteps);
+    setVal('access-instructions', entry.logistics?.accessInstructions);
+    setVal('logistics-notes', entry.logistics?.notes);
+    setVal('restricted-detail', entry.logistics?.restrictedDetail);
+    setVal('equip-type', entry.equipment?.type);
+    setVal('equip-brand', entry.equipment?.brand);
+    setVal('equip-model', entry.equipment?.model);
+    setVal('equip-serial', entry.equipment?.serial);
+    setVal('equip-year', entry.equipment?.year);
+    setVal('equip-condition', entry.equipment?.condition);
+    setVal('equip-notes', entry.equipment?.notes);
+    setVal('materials', entry.materials?.list);
+    setVal('lead-time-note', entry.materials?.leadTimeNote);
+    setVal('additional-notes', entry.notes);
+    setVal('tech-name', entry.techName);
+
+    // Restore toggle selections
+    const restoreToggle = (key, val) => {
+      if (!val) return;
+      FORM_SELECTIONS[key] = val;
+      const group = document.getElementById(key + '-group');
+      if (group) {
+        group.querySelectorAll('.toggle-option').forEach(o => {
+          if (o.textContent.trim() === val || o.dataset.val === val) {
+            o.classList.add('selected');
+          }
+        });
+      }
+    };
+
+    restoreToggle('trade', entry.job?.trade);
+    restoreToggle('work-type', entry.job?.workType);
+    restoreToggle('parking', entry.logistics?.parking);
+    restoreToggle('job-status', entry.job?.status);
+
+    // Specific location
+    if (entry.location?.specificLocation) {
+      const grp = document.getElementById('specific-location-group');
+      if (grp) {
+        grp.querySelectorAll('.toggle-option').forEach(o => {
+          const match = o.textContent.trim() === entry.location.specificLocation ||
+            entry.location.specificLocation === 'Other';
+          if (match) o.classList.add('selected');
+        });
+        FORM_SELECTIONS['specific-location'] = entry.location.specificLocation;
+      }
+    }
+
+    // Photos
+    formPhotos = entry.photos || [];
+    renderPhotos();
+
+    updateProgress();
+  }, 50);
+}
+
+// ─────────────────────────────── RENDER LISTS ───────────────────────────────
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function renderHomeEntries() {
+  const entries = loadEntries().slice(0, 10);
+  const container = document.getElementById('home-entries');
+  if (!entries.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>No intakes yet. Tap above to start.</p></div>`;
+    return;
+  }
+  container.innerHTML = entries.map(e => entryCard(e, false)).join('');
+}
+
+function renderHistoryEntries() {
+  const entries = loadEntries();
+  const container = document.getElementById('history-entries');
+  if (!entries.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>No entries yet.</p></div>`;
+    return;
+  }
+  container.innerHTML = entries.map(e => entryCard(e, true)).join('');
+}
+
+function entryCard(e, showDelete) {
+  const badgeClass = e.status === 'submitted' ? 'badge-submitted' :
+    e.type === 'estimate' ? 'badge-estimate' : 'badge-jobnotes';
+  const label = e.status === 'submitted' ? 'SUBMITTED' :
+    e.type === 'estimate' ? 'ESTIMATE' : 'JOB NOTES';
+  const addr = e.location?.address || 'No address';
+  const unit = e.location?.unit ? `, ${e.location.unit}` : '';
+  const detail = [e.job?.trade, e.job?.workType, e.location?.specificLocation].filter(Boolean).join(' · ');
+  const photoCount = (e.photos || []).length;
+
+  return `
+    <div class="entry-card" onclick="startForm('${e.type}', '${e.id}')">
+      <div class="entry-head">
+        <span class="entry-type-badge ${badgeClass}">${label}</span>
+        <span class="entry-date">${formatDate(e.createdAt)}${showDelete ? `
+          <span onclick="deleteEntry('${e.id}', event)" style="margin-left:12px;color:var(--red);">🗑</span>` : ''}</span>
+      </div>
+      <div class="entry-address">${addr}${unit}</div>
+      <div class="entry-detail">${detail}${photoCount ? ` · 📷 ${photoCount}` : ''}</div>
+    </div>`;
+}
+
+// ─────────────────────────────── EXPORT ───────────────────────────────
+function exportAll() {
+  const entries = loadEntries();
+  const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `bh-intake-export-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Exported!');
+}
+
+// ─────────────────────────────── TOAST ───────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ─────────────────────────────── INIT ───────────────────────────────
+document.querySelectorAll('#address, #city, #state, #contact-name, #contact-type, #scope').forEach(el => {
+  el.addEventListener('input', updateProgress);
+  el.addEventListener('change', updateProgress);
+});
+
+renderHomeEntries();
+</script>
+</body>
+</html>
